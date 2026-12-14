@@ -20,7 +20,7 @@ namespace Maui
 
             var headline = new Label
             {
-                Text = "Hello, World!"
+                Text = "晚晴的第一個 iPhone App!"
             };
             headline.SetDynamicResource(VisualElement.StyleProperty, "Headline");
             SemanticProperties.SetHeadingLevel(headline, SemanticHeadingLevel.Level1);
