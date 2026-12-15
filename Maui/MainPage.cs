@@ -4,6 +4,8 @@ namespace Maui
     {
         readonly Button _counterButton;
         int _count;
+        readonly Image _photoImage;
+        readonly Button _captureButton;
 
         public MainPage()
         {
@@ -41,6 +43,19 @@ namespace Maui
             SemanticProperties.SetHint(_counterButton, "Counts the number of times you click");
             _counterButton.Clicked += OnCounterClicked;
 
+            _captureButton = new Button
+            {
+                Text = "拍名片",
+                HorizontalOptions = LayoutOptions.Fill
+            };
+            _captureButton.Clicked += OnCaptureClicked;
+
+            _photoImage = new Image
+            {
+                HeightRequest = 220,
+                Aspect = Aspect.AspectFit
+            };
+
             Content = new ScrollView
             {
                 Content = new VerticalStackLayout
@@ -48,11 +63,13 @@ namespace Maui
                     Padding = new Thickness(30, 0),
                     Spacing = 25,
                     Children =
-                    {
+                    {       
                         logo,
                         headline,
                         subtitle,
-                        _counterButton
+                        _counterButton,
+                        _captureButton,
+                        _photoImage
                     }
                 }
             };
@@ -68,5 +85,38 @@ namespace Maui
 
             SemanticScreenReader.Announce(_counterButton.Text);
         }
+    
+        async void OnCaptureClicked(object? sender, EventArgs e)
+{
+    try
+    {
+        if (!Microsoft.Maui.Media.MediaPicker.Default.IsCaptureSupported)
+        {
+            await DisplayAlertAsync("無法拍照", "這台裝置不支援拍照", "好");
+            return;
+        }
+
+        var photo = await Microsoft.Maui.Media.MediaPicker.Default.CapturePhotoAsync();
+        if (photo is null)
+            return;
+
+        var localPath = Path.Combine(
+            Microsoft.Maui.Storage.FileSystem.CacheDirectory,
+            photo.FileName);
+
+        using (var sourceStream = await photo.OpenReadAsync())
+        using (var localStream = File.OpenWrite(localPath))
+        {
+            await sourceStream.CopyToAsync(localStream);
+        }
+
+        _photoImage.Source = ImageSource.FromFile(localPath);
+    }
+    catch (Exception ex)
+    {
+        await DisplayAlertAsync("拍照失敗", ex.Message, "好");
+    }
+}
+
     }
 }
