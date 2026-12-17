@@ -9,3 +9,7 @@ obj/
 
 # OS-generated files
 .DS_Store
+
+# Uploaded photos (keep folder placeholder)
+tools/CardReceiver/uploads/*
+!tools/CardReceiver/uploads/.gitkeep
