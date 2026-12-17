@@ -49,5 +49,12 @@
 	<string>需要使用相機拍攝名片</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>需要存取照片來顯示拍攝的名片</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>需要連線到同一區網的電腦，上傳拍攝的名片照片</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
 </dict>
 </plist>

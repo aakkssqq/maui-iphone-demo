@@ -6,6 +6,9 @@ namespace Maui
         int _count;
         readonly Image _photoImage;
         readonly Button _captureButton;
+        readonly Button _uploadButton;
+        string? _lastPhotoPath;
+        static readonly HttpClient _httpClient = new HttpClient();
 
         public MainPage()
         {
@@ -50,6 +53,13 @@ namespace Maui
             };
             _captureButton.Clicked += OnCaptureClicked;
 
+            _uploadButton = new Button
+            {
+                Text = "上傳到電腦",
+                HorizontalOptions = LayoutOptions.Fill
+            };
+            _uploadButton.Clicked += OnUploadClicked;
+
             _photoImage = new Image
             {
                 HeightRequest = 220,
@@ -69,6 +79,7 @@ namespace Maui
                         subtitle,
                         _counterButton,
                         _captureButton,
+                        _uploadButton,
                         _photoImage
                     }
                 }
@@ -110,6 +121,7 @@ namespace Maui
             await sourceStream.CopyToAsync(localStream);
         }
 
+        _lastPhotoPath = localPath;
         _photoImage.Source = ImageSource.FromFile(localPath);
     }
     catch (Exception ex)
@@ -117,6 +129,39 @@ namespace Maui
         await DisplayAlertAsync("拍照失敗", ex.Message, "好");
     }
 }
+
+        async void OnUploadClicked(object? sender, EventArgs e)
+        {
+            if (string.IsNullOrEmpty(_lastPhotoPath) || !File.Exists(_lastPhotoPath))
+            {
+                await DisplayAlertAsync("尚未拍照", "請先拍照，再上傳到電腦", "好");
+                return;
+            }
+
+            try
+            {
+                using var content = new MultipartFormDataContent();
+                using var fileStream = File.OpenRead(_lastPhotoPath);
+                using var streamContent = new StreamContent(fileStream);
+                content.Add(streamContent, "file", Path.GetFileName(_lastPhotoPath));
+
+                var response = await _httpClient.PostAsync("http://172.20.10.3:5050/upload", content);
+                var responseBody = await response.Content.ReadAsStringAsync();
+
+                if (response.IsSuccessStatusCode)
+                {
+                    await DisplayAlertAsync("上傳成功", "照片已上傳到電腦", "好");
+                }
+                else
+                {
+                    await DisplayAlertAsync("上傳失敗", $"伺服器回應 {(int)response.StatusCode}：{responseBody}", "好");
+                }
+            }
+            catch (Exception ex)
+            {
+                await DisplayAlertAsync("上傳失敗", ex.Message, "好");
+            }
+        }
 
     }
 }
